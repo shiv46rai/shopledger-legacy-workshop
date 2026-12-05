@@ -101,6 +101,19 @@ test('invoice respects SAVE10 maximum discount and applies its HSN GST to the di
   assert.equal(invoiceFigures.rows[0].lineTax, 423);
 });
 
+test('invoice line discounts sum to the billed FLAT50 coupon discount after cent allocation', function () {
+  var items = [
+    { id: 4, name: 'Small Item', hsn: '1006', price: 1, qty: 1 },
+    { id: 5, name: 'Bulk Item', hsn: '1006', price: 399, qty: 1 }
+  ];
+  var order = billedOrder(items, 'FLAT50');
+  var figures = invoice.computeInvoiceFigures(order);
+  var lineDiscount = figures.rows.reduce(function (sum, row) { return sum + row.discount; }, 0);
+
+  assert.equal(order.discount, 50);
+  assert.equal(lineDiscount, figures.discount);
+});
+
 test('rendered invoice shows allocated discount, taxable value, CGST, and SGST without a mismatch warning', function () {
   var order = billedOrder(mixedRateItems(), 'WELCOME');
   var html = invoice.render(order);
